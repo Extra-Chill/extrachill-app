@@ -70,10 +70,3 @@ export function createReply(client: WPNativeClient, topicId: number, content: st
         public_voice?: PublicVoice | null;
     }>('extrachill/community-create-reply', { topic_id: topicId, content: plainTextToHtml(content), format: 'html' });
 }
-
-export function toggleUpvote(client: WPNativeClient, postId: number, type: 'topic' | 'reply') {
-    return client.execute<{ message: string; new_count: number; upvoted: boolean }>(
-        'extrachill/community-upvote',
-        { post_id: postId, type },
-    );
-}

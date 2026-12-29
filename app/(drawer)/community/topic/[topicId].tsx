@@ -19,7 +19,6 @@ import {
     createReply,
     getTopic,
     listReplies,
-    toggleUpvote,
 } from '../../../../src/community/client';
 import { CanonicalButton, CommunityHeader, IdentityLine, StatePanel, communityStyles } from '../../../../src/community/components';
 import { communityError, mergeReplies, plainText } from '../../../../src/community/model';
@@ -120,23 +119,6 @@ export default function TopicDetail() {
         }
     };
 
-    const upvote = async (postId: number, type: 'topic' | 'reply') => {
-        setError('');
-        try {
-            const result = await toggleUpvote(communityClient, postId, type);
-            if (type === 'topic') {
-                setTopic((current) => current ? { ...current, upvote_count: result.new_count } : current);
-            } else {
-                setReplies((current) => current.map((reply) => reply.reply_id === postId
-                    ? { ...reply, upvote_count: result.new_count, upvoted: result.upvoted }
-                    : reply));
-            }
-            setNotice(result.message);
-        } catch (upvoteError) {
-            setError(communityError(upvoteError).message);
-        }
-    };
-
     return (
         <SafeAreaView style={[communityStyles.container, { backgroundColor: theme.colors.background }]} edges={['top', 'bottom']}>
             <CommunityHeader title={topic?.title || 'Conversation'} leadingLabel="Back" onLeadingPress={() => router.back()} />
@@ -157,10 +139,7 @@ export default function TopicDetail() {
                             <IdentityLine authorId={topic.author_id} authorName={topic.author_name} date={topic.date} voice={topic.public_voice} />
                             <ModerationActions ready={ready} client={communityClient} postId={topic.topic_id} authorId={topic.author_id} authorName={topic.author_name} onBlocked={async () => { setTopic(null); setReplies([]); await load(); }} />
                             <Text selectable style={[communityStyles.body, { color: theme.colors.text, fontFamily: theme.typography.fontFamily }]}>{plainText(topic.content)}</Text>
-                            <View style={communityStyles.rowBetween}>
-                                <Pressable onPress={() => void upvote(topic.topic_id, 'topic')} accessibilityRole="button" style={styles.upvote}>
-                                    <Text style={{ color: theme.colors.primary }}>Upvote{topic.upvote_count ? ` · ${topic.upvote_count}` : ''}</Text>
-                                </Pressable>
+                            <View style={styles.cardActions}>
                                 <CanonicalButton onPress={() => void handle(topic.url)} />
                             </View>
                         </View>
@@ -171,10 +150,7 @@ export default function TopicDetail() {
                                 <IdentityLine authorId={reply.author_id} authorName={reply.author_name} date={reply.date} voice={reply.public_voice} />
                                 <ModerationActions ready={ready} client={communityClient} postId={reply.reply_id} authorId={reply.author_id} authorName={reply.author_name} onBlocked={async () => { setReplies([]); await load(); }} />
                                 <Text selectable style={[communityStyles.body, { color: theme.colors.text, fontFamily: theme.typography.fontFamily }]}>{plainText(reply.content)}</Text>
-                                <View style={communityStyles.rowBetween}>
-                                    <Pressable onPress={() => void upvote(reply.reply_id, 'reply')} accessibilityRole="button" style={styles.upvote}>
-                                        <Text style={{ color: theme.colors.primary }}>{reply.upvoted ? 'Upvoted' : 'Upvote'}{reply.upvote_count ? ` · ${reply.upvote_count}` : ''}</Text>
-                                    </Pressable>
+                                <View style={styles.cardActions}>
                                     <CanonicalButton onPress={() => void handle(reply.url)} />
                                 </View>
                             </View>
@@ -222,7 +198,7 @@ export default function TopicDetail() {
 
 const styles = StyleSheet.create({
     topicTitle: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
-    upvote: { minHeight: 40, justifyContent: 'center' },
+    cardActions: { flexDirection: 'row', justifyContent: 'flex-end' },
     composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, borderTopWidth: StyleSheet.hairlineWidth, padding: 12 },
     input: { flex: 1, minHeight: 44, maxHeight: 120, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
 });
