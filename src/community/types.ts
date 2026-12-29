@@ -34,7 +34,6 @@ export interface Topic {
     url: string;
     content?: string;
     public_voice?: PublicVoice | null;
-    upvote_count?: number;
 }
 
 export interface Reply {
@@ -49,8 +48,6 @@ export interface Reply {
     reply_to: number;
     url: string;
     public_voice?: PublicVoice | null;
-    upvote_count?: number;
-    upvoted?: boolean;
 }
 
 export interface ActivityItem {
